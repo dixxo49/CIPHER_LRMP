@@ -1,0 +1,13 @@
+# Dependency directories
+node_modules/
+
+# Local environment variables / database secrets
+.env
+
+# OS clutter
+.DS_Store
+Thumbs.db
+
+.env
+atlas-credentials.env
+node_modules/

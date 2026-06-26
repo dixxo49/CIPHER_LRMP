@@ -1,0 +1,16 @@
+{
+  "name": "cipher-backend",
+  "version": "2.0.0",
+  "description": "Backend API for CIPHER 2.0 Resource Management System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.19.2",
+    "mongodb": "^7.3.0",
+    "mongoose": "^8.6.3"
+  }
+}
