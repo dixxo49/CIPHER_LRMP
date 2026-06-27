@@ -79,7 +79,16 @@ const adminSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const systemConfigSchema = new mongoose.Schema({
-  examModeActive: { type: Boolean, default: true }
+  examModeActive: { type: Boolean, default: true },
+  maintenanceMode: { type: Boolean, default: false },
+  maxReservationHours: { type: Number, default: 2 }
+}, { timestamps: true });
+
+const examPeriodSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  startDate: { type: Date, required: true },
+  endDate: { type: Date, required: true },
+  isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 
 const resourceSchema = new mongoose.Schema({
@@ -124,6 +133,7 @@ const User = mongoose.model('User', userSchema);
 const Staff = mongoose.model('Staff', staffSchema);
 const Admin = mongoose.model('Admin', adminSchema);
 const SystemConfig = mongoose.model('SystemConfig', systemConfigSchema);
+const ExamPeriod = mongoose.model('ExamPeriod', examPeriodSchema);
 const Resource = mongoose.model('Resource', resourceSchema);
 const Booking = mongoose.model('Booking', bookingSchema);
 const Waitlist = mongoose.model('Waitlist', waitlistSchema);
@@ -131,6 +141,9 @@ const ActivityLog = mongoose.model('ActivityLog', activitySchema, 'ActivityLog')
 
 // ── IN-MEMORY DATA STORE ──
 let examModeActive = true;
+let maintenanceModeEnabled = false;
+let maxReservationHours = 2;
+let activeNotifications = [];
 let resources = [
   { id: 'A1', title: 'Study Room A1', category: 'Study Room', status: 'Available', seats: 4, location: 'Ground floor · Whiteboard' },
   { id: 'B3', title: 'Study Room B3', category: 'Study Room', status: 'Booked', seats: 6, location: 'Level 2 · AV equipped' },
@@ -182,27 +195,48 @@ let waitlists = {
 
 async function ensureSystemConfig() {
   if (!mongoReady) {
-    return { examModeActive };
+    return { examModeActive, maintenanceMode: maintenanceModeEnabled, maxReservationHours };
   }
 
   let config = await SystemConfig.findOne();
   if (!config) {
-    config = await SystemConfig.create({ examModeActive });
+    config = await SystemConfig.create({ examModeActive, maintenanceMode: maintenanceModeEnabled, maxReservationHours });
+  }
+
+  const now = new Date();
+  const activeExamPeriod = await ExamPeriod.findOne({
+    isActive: true,
+    startDate: { $lte: now },
+    endDate: { $gte: now }
+  }).sort({ startDate: 1 });
+
+  if (activeExamPeriod) {
+    examModeActive = true;
+    maintenanceModeEnabled = Boolean(config?.maintenanceMode);
+    maxReservationHours = Number(config?.maxReservationHours || maxReservationHours);
+    await SystemConfig.findOneAndUpdate({}, { examModeActive: true }, { new: true, upsert: true, setDefaultsOnInsert: true });
+    return { examModeActive: true, maintenanceMode: maintenanceModeEnabled, maxReservationHours };
   }
 
   examModeActive = Boolean(config?.examModeActive);
-  return config;
+  maintenanceModeEnabled = Boolean(config?.maintenanceMode);
+  maxReservationHours = Number(config?.maxReservationHours || maxReservationHours);
+  return { examModeActive, maintenanceMode: maintenanceModeEnabled, maxReservationHours };
 }
 
 async function getSystemConfigState() {
   const config = await ensureSystemConfig();
-  return { examModeActive: Boolean(config?.examModeActive) };
+  return {
+    examModeActive: Boolean(config?.examModeActive),
+    maintenanceMode: Boolean(config?.maintenanceMode),
+    maxReservationHours: Number(config?.maxReservationHours || maxReservationHours)
+  };
 }
 
 async function setSystemConfigState(nextValue) {
   if (!mongoReady) {
     examModeActive = Boolean(nextValue);
-    return { examModeActive };
+    return { examModeActive, maintenanceMode: maintenanceModeEnabled, maxReservationHours };
   }
 
   const config = await SystemConfig.findOneAndUpdate(
@@ -212,7 +246,7 @@ async function setSystemConfigState(nextValue) {
   );
 
   examModeActive = Boolean(config?.examModeActive);
-  return { examModeActive };
+  return { examModeActive, maintenanceMode: Boolean(config?.maintenanceMode), maxReservationHours: Number(config?.maxReservationHours || maxReservationHours) };
 }
 
 async function seedDatabase() {
@@ -422,12 +456,13 @@ async function handleBookingRequest(req, res) {
 
     const configState = await getSystemConfigState();
     if (configState.examModeActive) {
-      const diffInHours = (parsedEnd - parsedStart) / (1000 * 60 * 60);
+      const durationMinutes = (parsedEnd - parsedStart) / (1000 * 60);
+      const maxMinutes = Number(configState.maxReservationHours || 2) * 60;
 
-      if (diffInHours > 2) {
+      if (durationMinutes > maxMinutes) {
         return res.status(400).json({
           conflict: false,
-          error: 'Exam mode active. Max booking is 2 hours.'
+          error: `Booking rejected. Under active Exam Season regulations, maximum reservation duration is strictly limited to ${configState.maxReservationHours} hour${configState.maxReservationHours === 1 ? '' : 's'}.`
         });
       }
     }
@@ -593,9 +628,62 @@ app.post('/api/config/toggle', async (req, res) => {
       : !currentConfig.examModeActive;
 
     const updatedConfig = await setSystemConfigState(nextValue);
-    return res.json({ examModeActive: updatedConfig.examModeActive });
+    return res.json({ examModeActive: updatedConfig.examModeActive, maintenanceMode: updatedConfig.maintenanceMode, maxReservationHours: updatedConfig.maxReservationHours });
   } catch (error) {
     res.status(500).json({ error: 'System config could not be updated.' });
+  }
+});
+
+app.post('/api/config/exam-periods', async (req, res) => {
+  try {
+    if (req.user?.role !== 'admin') {
+      return res.status(403).json({ error: 'Admin access required.' });
+    }
+
+    const { name, startDate, endDate } = req.body || {};
+    if (!name || !startDate || !endDate) {
+      return res.status(400).json({ success: false, error: 'name, startDate, and endDate are required.' });
+    }
+
+    const period = await ExamPeriod.create({
+      name: String(name).trim(),
+      startDate: new Date(startDate),
+      endDate: new Date(endDate),
+      isActive: true
+    });
+
+    await ensureSystemConfig();
+    return res.json({ success: true, period });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Exam period could not be saved.' });
+  }
+});
+
+app.post('/api/config/settings', async (req, res) => {
+  try {
+    if (req.user?.role !== 'admin') {
+      return res.status(403).json({ error: 'Admin access required.' });
+    }
+
+    const nextMaintenanceMode = typeof req.body?.maintenanceMode === 'boolean' ? req.body.maintenanceMode : maintenanceModeEnabled;
+    const nextMaxReservationHours = Number(req.body?.maxReservationHours || maxReservationHours);
+
+    maintenanceModeEnabled = Boolean(nextMaintenanceMode);
+    maxReservationHours = Number.isFinite(nextMaxReservationHours) && nextMaxReservationHours > 0 ? nextMaxReservationHours : 2;
+
+    if (!mongoReady) {
+      return res.json({ success: true, maintenanceMode: maintenanceModeEnabled, maxReservationHours });
+    }
+
+    const config = await SystemConfig.findOneAndUpdate(
+      {},
+      { maintenanceMode: maintenanceModeEnabled, maxReservationHours },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+
+    return res.json({ success: true, maintenanceMode: Boolean(config?.maintenanceMode), maxReservationHours: Number(config?.maxReservationHours || maxReservationHours) });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Settings could not be saved.' });
   }
 });
 
@@ -893,7 +981,7 @@ app.get('/api/waitlist', async (req, res) => {
 
     if (!mongoReady) {
       const fallbackWaitlist = Object.entries(waitlists).flatMap(([resourceId, entries]) =>
-        entries.map((entry) => ({ resourceId, ...entry }))
+        entries.map((entry) => ({ resourceId, ...entry, id: entry.id || entry._id || `${resourceId}-${entry.name}` }))
       );
       return res.json(requestedResourceId ? fallbackWaitlist.filter((entry) => entry.resourceId === requestedResourceId) : fallbackWaitlist);
     }
@@ -904,11 +992,80 @@ app.get('/api/waitlist', async (req, res) => {
       resourceId: entry.resourceId,
       name: entry.name,
       type: entry.type,
-      score: entry.score,
+      priorityScore: entry.priorityScore,
+      score: entry.priorityScore,
       createdAt: entry.createdAt
     })));
   } catch (error) {
     res.status(500).json({ error: 'Waitlist data could not be loaded.' });
+  }
+});
+
+app.put('/api/waitlist/update-score', async (req, res) => {
+  try {
+    if (req.user?.role !== 'admin') {
+      return res.status(403).json({ success: false, error: 'Admin access required.' });
+    }
+
+    const { id, priorityScore } = req.body || {};
+    const normalizedScore = Number(priorityScore);
+
+    if (!id) {
+      return res.status(400).json({ success: false, error: 'waitlist id is required.' });
+    }
+
+    if (!Number.isFinite(normalizedScore) || normalizedScore < 0 || normalizedScore > 99) {
+      return res.status(400).json({ success: false, error: 'priorityScore must be between 0 and 99.' });
+    }
+
+    if (!mongoReady) {
+      let updated = false;
+      Object.values(waitlists).forEach((entries) => {
+        entries.forEach((entry) => {
+          if (String(entry.id || entry._id || '') === String(id)) {
+            entry.priorityScore = normalizedScore;
+            updated = true;
+          }
+        });
+      });
+
+      if (!updated) {
+        return res.status(404).json({ success: false, error: 'Waitlist entry not found.' });
+      }
+
+      return res.json({ success: true, priorityScore: normalizedScore });
+    }
+
+    const waitlistEntry = mongoose.isValidObjectId(id) ? await Waitlist.findById(id) : null;
+    if (!waitlistEntry) {
+      return res.status(404).json({ success: false, error: 'Waitlist entry not found.' });
+    }
+
+    waitlistEntry.priorityScore = normalizedScore;
+    await waitlistEntry.save();
+    return res.json({ success: true, priorityScore: normalizedScore });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Priority score could not be updated.' });
+  }
+});
+
+app.post('/api/waitlist/clear', async (req, res) => {
+  try {
+    if (req.user?.role !== 'admin') {
+      return res.status(403).json({ error: 'Admin access required.' });
+    }
+
+    if (!mongoReady) {
+      Object.keys(waitlists).forEach((key) => {
+        waitlists[key] = [];
+      });
+      return res.json({ success: true, cleared: true });
+    }
+
+    await Waitlist.deleteMany({});
+    return res.json({ success: true, cleared: true });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Waitlists could not be cleared.' });
   }
 });
 
@@ -931,6 +1088,44 @@ app.get('/api/activity-log', async (req, res) => {
 });
 
 // 6. Barcode Reader & Logistics Verification Engine (Staff Checkouts & Returns)
+app.post('/api/staff/notify-overdue', async (req, res) => {
+  try {
+    const { resourceId, userId, urgency } = req.body || {};
+
+    if (!resourceId || !userId || !urgency) {
+      return res.status(400).json({ success: false, error: 'resourceId, userId, and urgency are required.' });
+    }
+
+    activeNotifications.push({
+      userId,
+      resourceId,
+      urgency,
+      timestamp: new Date()
+    });
+
+    console.log(`[ALERT DISPATCHED] Level: ${urgency} sent to user: ${userId} for resource: ${resourceId}`);
+    return res.json({ success: true, message: 'Alert dispatched successfully.', resourceId, userId, urgency });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Alert dispatch failed.' });
+  }
+});
+
+app.get('/api/users/notifications', async (req, res) => {
+  try {
+    const userId = String(req.query.userId || '').trim();
+
+    if (!userId) {
+      return res.status(400).json({ success: false, error: 'userId is required.' });
+    }
+
+    const pendingNotifications = activeNotifications.filter((notification) => String(notification.userId) === userId);
+    activeNotifications = activeNotifications.filter((notification) => String(notification.userId) !== userId);
+    return res.json(pendingNotifications);
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Notifications could not be loaded.' });
+  }
+});
+
 app.post('/api/staff/scan', async (req, res) => {
   try {
     const { barcode, action } = req.body;

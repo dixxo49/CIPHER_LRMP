@@ -267,6 +267,153 @@
     padding: 8px; border-radius: var(--radius-sm);
     cursor: pointer;
   }
+
+  .custom-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(15, 17, 23, 0.72);
+    backdrop-filter: blur(4px);
+  }
+  .custom-modal-overlay.active {
+    display: flex;
+  }
+  .modal-content-box {
+    width: min(100%, 650px);
+    max-height: 85vh;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 24px 55px rgba(15, 17, 23, 0.2);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .modal-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .modal-close {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .modal-body-scroll {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .log-row, .overdue-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .log-row:last-child, .overdue-row:last-child {
+    border-bottom: none;
+  }
+  .log-row strong, .overdue-row strong {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--text-primary);
+  }
+  .meta {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .danger-high {
+    color: #B91C1C;
+    background: #FEE2E2;
+    border: 1px solid #FCA5A5;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .danger-medium {
+    color: #B45309;
+    background: #FEF3C7;
+    border: 1px solid #FCD34D;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .danger-low {
+    color: #334155;
+    background: #E2E8F0;
+    border: 1px solid #CBD5E1;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .notify-btn {
+    border: none;
+    background: var(--green);
+    color: #fff;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .notify-btn:hover {
+    background: #166534;
+  }
+  .student-notification-host {
+    position: fixed;
+    top: 72px;
+    right: 20px;
+    z-index: 320;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: min(360px, calc(100vw - 24px));
+  }
+  .student-notification-card {
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 18px 40px rgba(15, 17, 23, 0.16);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .student-notification-card.critical {
+    background: linear-gradient(135deg, #b91c1c, #dc2626);
+  }
+  .student-notification-card.info {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  }
+  .student-notification-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .student-notification-text {
+    font-size: 11px;
+    line-height: 1.4;
+  }
   .user-row:hover { background: var(--bg); }
   .user-info .name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
   .user-info .role { font-size: 10px; color: var(--text-hint); }
@@ -531,6 +678,47 @@
     padding: 24px; border-radius: 12px; border: 1px dashed var(--border);
     color: var(--text-secondary); text-align: center; font-size: 12px;
   }
+  .admin-score-editor {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .admin-score-input {
+    width: 62px; padding: 5px 7px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 11px; font-family: inherit; color: var(--text-primary);
+  }
+  .admin-score-save {
+    border: none; background: var(--green); color: #fff; padding: 5px 8px; border-radius: 8px;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .admin-score-save:hover {
+    background: #166534;
+  }
+  .admin-modal-overlay {
+    position: fixed; inset: 0; z-index: 1200; display: none; align-items: center; justify-content: center;
+    padding: 24px; background: rgba(15, 17, 23, 0.72); backdrop-filter: blur(4px);
+  }
+  .admin-modal-overlay.active { display: flex; }
+  .admin-modal-card {
+    width: min(100%, 560px); max-height: 85vh; overflow: auto; background: #fff; border-radius: 14px;
+    box-shadow: 0 24px 55px rgba(15, 17, 23, 0.2); border: 1px solid rgba(255,255,255,0.7);
+  }
+  .admin-modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .admin-form-grid { display: grid; gap: 10px; }
+  .admin-label { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+  .admin-input, .admin-select {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    font-size: 12px; font-family: inherit; color: var(--text-primary);
+  }
+  .admin-button-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .admin-btn { border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .admin-btn.primary { background: var(--green); color: #fff; }
+  .admin-btn.secondary { background: var(--bg); color: var(--text-primary); }
+  .admin-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-soft); }
+  .admin-tag { display: inline-flex; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; }
+  .admin-tag.critical { background: var(--red-light); color: var(--red); }
+  .admin-tag.info { background: var(--blue-light); color: var(--blue); }
+  .audit-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .audit-table th, .audit-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border-soft); }
+  .audit-table tr.critical-row { background: #FEF2F2; }
   .booking-modal-panel {
     border: none; box-shadow: none; padding: 0; background: transparent;
   }
@@ -1104,6 +1292,7 @@
   const bookingModalClose = $('#bookingModalClose');
   const openBookingModalButton = $('#openBookingModalButton');
   let resourceCatalog = [];
+  let studentNotificationHost = null;
   const notificationCatalog = [
     {
       id: 1,
@@ -1347,6 +1536,39 @@
     }
   };
 
+  function ensureStudentNotificationHost() {
+    if (studentNotificationHost) return studentNotificationHost;
+    studentNotificationHost = document.createElement('div');
+    studentNotificationHost.className = 'student-notification-host';
+    studentNotificationHost.id = 'studentNotificationHost';
+    document.body.appendChild(studentNotificationHost);
+    return studentNotificationHost;
+  }
+
+  function renderUserNotifications(notifications = []) {
+    const host = ensureStudentNotificationHost();
+    if (!Array.isArray(notifications) || !notifications.length) {
+      host.innerHTML = '';
+      host.style.display = 'none';
+      return;
+    }
+
+    host.style.display = 'flex';
+    host.innerHTML = notifications.map((notification) => {
+      const urgency = String(notification.urgency || 'Notice');
+      const isCritical = urgency.toLowerCase().includes('critical');
+      const message = isCritical
+        ? 'CRITICAL OVERDUE NOTICE: Please return your resource immediately to avoid privileges suspension.'
+        : `Overdue alert for ${notification.resourceId || 'your resource'} (${urgency}).`;
+      return `
+        <div class="student-notification-card ${isCritical ? 'critical' : 'info'}">
+          <div class="student-notification-title">${isCritical ? 'Critical overdue notice' : 'Overdue notice'}</div>
+          <div class="student-notification-text">${message}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderNotifications(profile) {
     if (!notifList) return;
 
@@ -1392,15 +1614,16 @@
       const userId = profile?.id || profile?._id || profile?.userId || '';
       const query = userId ? `?userId=${encodeURIComponent(userId)}` : '';
 
-      const [statsRes, resourcesRes, activityRes, sidebarRes, waitlistRes] = await Promise.all([
+      const [statsRes, resourcesRes, activityRes, sidebarRes, waitlistRes, notificationsRes] = await Promise.all([
         fetch(`${API_BASE}/api/dashboard/metrics`),
         fetch(`${API_BASE}/api/resources`),
         fetch(`${API_BASE}/api/activity?limit=5`),
         fetch(`${API_BASE}/api/sidebar/counts${query}`),
-        fetch(`${API_BASE}/api/waitlist`)
+        fetch(`${API_BASE}/api/waitlist`),
+        userId ? fetch(`${API_BASE}/api/users/notifications?userId=${encodeURIComponent(userId)}`) : Promise.resolve({ ok: true, json: async () => [] })
       ]);
 
-      if (!statsRes.ok || !resourcesRes.ok || !activityRes.ok || !sidebarRes.ok || !waitlistRes.ok) {
+      if (!statsRes.ok || !resourcesRes.ok || !activityRes.ok || !sidebarRes.ok || !waitlistRes.ok || !notificationsRes.ok) {
         throw new Error('One or more dashboard requests failed.');
       }
 
@@ -1409,6 +1632,7 @@
       const activity = await activityRes.json().catch(() => []);
       const sidebarCounts = await sidebarRes.json().catch(() => ({}));
       const waitlistEntries = await waitlistRes.json().catch(() => []);
+      const userNotifications = await notificationsRes.json().catch(() => []);
 
       const statCards = $$('.stat-value');
       if (statCards.length >= 4) {
@@ -1424,6 +1648,7 @@
       renderActivityFeed(activity);
       updateSidebarCounts(sidebarCounts && typeof sidebarCounts === 'object' ? sidebarCounts : {});
       renderWaitlistPanel(Array.isArray(waitlistEntries) ? waitlistEntries : []);
+      renderUserNotifications(Array.isArray(userNotifications) ? userNotifications : []);
     } catch (err) {
       console.error('System synchronization issue:', err);
       renderResourceList([]);
@@ -1431,6 +1656,7 @@
       renderActivityFeed([]);
       updateSidebarCounts({ totalResources: 0, myBookings: 0, waitlistEntries: 0 });
       renderWaitlistPanel([]);
+      renderUserNotifications([]);
     }
   }
 
@@ -1602,6 +1828,171 @@
     modalOverlay?.setAttribute('aria-hidden', 'true');
   }
 
+  function closeStaffModal() {
+    const staffModal = document.getElementById('staffModal');
+    const staffModalBody = document.getElementById('modalBody');
+    const staffModalTitle = document.getElementById('modalTitle');
+
+    if (staffModal) {
+      staffModal.style.display = 'none';
+      staffModal.classList.remove('active');
+      staffModal.setAttribute('aria-hidden', 'true');
+    }
+
+    if (staffModalBody) {
+      staffModalBody.innerHTML = '';
+    }
+
+    if (staffModalTitle) {
+      staffModalTitle.textContent = 'Staff Action Panel';
+    }
+  }
+
+  function openStaffModal() {
+    const staffModal = document.getElementById('staffModal');
+    if (staffModal) {
+      staffModal.style.display = 'flex';
+      staffModal.classList.add('active');
+      staffModal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function formatStaffTimestamp(value) {
+    try {
+      return value ? new Date(value).toLocaleString() : 'Just now';
+    } catch (error) {
+      return 'Just now';
+    }
+  }
+
+  async function openScanCheckoutModal() {
+    if (!hasActiveSession()) {
+      showAuthGuard();
+      return;
+    }
+
+    openStaffModal();
+    const staffModalTitle = document.getElementById('modalTitle');
+    const staffModalBody = document.getElementById('modalBody');
+    if (staffModalTitle) staffModalTitle.textContent = 'Scan & Checkout Activity';
+    if (staffModalBody) staffModalBody.innerHTML = '<div class="meta">Loading activity feed…</div>';
+
+    try {
+      const response = await fetch(`${API_BASE}/api/activity?all=1`);
+      if (!response.ok) throw new Error('Activity request failed.');
+      const data = await response.json().catch(() => []);
+      const records = Array.isArray(data) ? data : [];
+      const matches = records.filter((entry) => {
+        const text = `${entry.description || ''} ${entry.text || ''}`.toLowerCase();
+        return text.includes('scan') || text.includes('checkout');
+      });
+
+      if (!staffModalBody) return;
+      if (!matches.length) {
+        staffModalBody.innerHTML = '<div class="meta">No scan or checkout activity found.</div>';
+        return;
+      }
+
+      staffModalBody.innerHTML = matches.map((entry) => `
+        <div class="log-row">
+          <div>
+            <strong>${entry.description || 'Staff activity'}</strong>
+            <div class="meta">${entry.timestamp ? formatStaffTimestamp(entry.timestamp) : 'Just now'}</div>
+          </div>
+          <span class="danger-low">${(entry.description || '').toLowerCase().includes('checkout') ? 'Checkout' : 'Scan'}</span>
+        </div>
+      `).join('');
+    } catch (error) {
+      console.error('Scan checkout modal load failed:', error);
+      if (staffModalBody) {
+        staffModalBody.innerHTML = '<div class="meta">Unable to load scan and checkout activity right now.</div>';
+      }
+    }
+  }
+
+  async function openLoansReturnsModal() {
+    if (!hasActiveSession()) {
+      showAuthGuard();
+      return;
+    }
+
+    openStaffModal();
+    const staffModalTitle = document.getElementById('modalTitle');
+    const staffModalBody = document.getElementById('modalBody');
+    if (staffModalTitle) staffModalTitle.textContent = 'Loans & Returns Overview';
+    if (staffModalBody) staffModalBody.innerHTML = '<div class="meta">Loading overdue assets…</div>';
+
+    try {
+      const response = await fetch(`${API_BASE}/api/resources`);
+      if (!response.ok) throw new Error('Resources request failed.');
+      const data = await response.json().catch(() => []);
+      const records = Array.isArray(data) ? data : [];
+      const overdueItems = records.filter((resource) => {
+        const status = String(resource.status || '').trim().toLowerCase();
+        const hasOverdueMarker = /overdue|late|urgent/i.test(`${resource.notes || ''} ${resource.reason || ''}`);
+        return status === 'booked' || hasOverdueMarker;
+      });
+
+      if (!staffModalBody) return;
+      if (!overdueItems.length) {
+        staffModalBody.innerHTML = '<div class="meta">No booked or overdue resources found.</div>';
+        return;
+      }
+
+      staffModalBody.innerHTML = overdueItems.map((resource) => {
+        const rawScore = Number(resource.priorityScore ?? resource.score ?? (resource.status === 'Booked' ? 72 : 40));
+        const priorityScore = Number.isFinite(rawScore) ? rawScore : 40;
+        const severityClass = priorityScore > 80 ? 'danger-high' : priorityScore >= 56 ? 'danger-medium' : 'danger-low';
+        const severityLabel = priorityScore > 80 ? 'Critical Breach' : priorityScore >= 56 ? 'Warning' : 'Low Risk';
+        const targetUserId = resource.checkedOutBy || resource.userId || 'staff-queue';
+
+        return `
+          <div class="overdue-row">
+            <div>
+              <strong>${resource.title || 'Tracked resource'}</strong>
+              <div class="meta">${resource.category || 'Resource'} · ${resource.location || 'Library'} · ${resource.status || 'Booked'}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+              <span class="${severityClass}">${severityLabel}</span>
+              <button class="notify-btn" type="button" data-resource-id="${resource.id || resource._id || 'unknown-resource'}" data-user-id="${targetUserId}" data-urgency="${severityLabel}">Send Alert</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      staffModalBody.querySelectorAll('.notify-btn').forEach((button) => {
+        button.addEventListener('click', () => {
+          sendOverdueNotification(button.dataset.resourceId, button.dataset.userId, button.dataset.urgency);
+        });
+      });
+    } catch (error) {
+      console.error('Loans returns modal load failed:', error);
+      if (staffModalBody) {
+        staffModalBody.innerHTML = '<div class="meta">Unable to load loans and returns activity right now.</div>';
+      }
+    }
+  }
+
+  async function sendOverdueNotification(resourceId, userId, urgency) {
+    try {
+      const response = await fetch(`${API_BASE}/api/staff/notify-overdue`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resourceId, userId, urgency })
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload.error || 'Alert delivery failed.');
+      }
+
+      alert(payload.message || `Alert dispatched for ${resourceId} with ${urgency} urgency.`);
+    } catch (error) {
+      console.error('Overdue notification failed:', error);
+      alert(`Alert delivery failed: ${error.message}`);
+    }
+  }
+
   function closeBookingModal() {
     bookingModalOverlay?.classList.remove('active');
     bookingModalOverlay?.setAttribute('aria-hidden', 'true');
@@ -1627,6 +2018,47 @@
     modalOverlay.classList.add('active');
     document.body.classList.add('modal-open');
     modalOverlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function showAdminModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.style.display = 'flex';
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function hideAdminModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.style.display = 'none';
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  async function updateWaitlistScore(waitlistId, newScore) {
+    try {
+      const response = await fetch(`${API_BASE}/api/waitlist/update-score`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(currentUserData?._id ? { 'x-user-id': currentUserData._id } : {}),
+          'x-user-role': currentUserData?.role || 'student'
+        },
+        body: JSON.stringify({ id: waitlistId, priorityScore: newScore })
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload.error || 'Unable to update priority score.');
+      }
+
+      alert(payload.message || 'Priority score updated.');
+      await openModalFor('waitlist');
+    } catch (error) {
+      console.error('Waitlist score update failed:', error);
+      alert(error.message);
+    }
   }
 
   async function openModalFor(type) {
@@ -1674,17 +2106,40 @@
         if (!res.ok) throw new Error('Waitlist request failed.');
         const data = await res.json().catch(() => []);
         const records = Array.isArray(data) ? data : [];
+        const isAdmin = String(currentUserData?.role || '').trim().toLowerCase() === 'admin';
         const items = records.length
-          ? records.map((entry) => `
-              <div class="modal-item">
-                <div>
-                  <strong>${entry.name || 'Student'}</strong>
-                  <div class="meta">${entry.type || 'Standard'} · ${entry.resourceId || 'Resource'} · ${entry.createdAt ? new Date(entry.createdAt).toLocaleString() : 'Pending'}</div>
-                </div>
-                <span class="pill ${entry.priorityScore >= 80 || entry.score >= 80 ? '' : entry.priorityScore >= 60 || entry.score >= 60 ? 'info' : 'warn'}">Score ${entry.priorityScore ?? entry.score ?? 0}</span>
-              </div>`).join('')
+          ? records.map((entry) => {
+              const score = entry.priorityScore ?? entry.score ?? 0;
+              const scoreBadge = isAdmin
+                ? `<div class="admin-score-editor">
+                    <input type="number" class="admin-score-input" min="0" max="99" value="${score}" data-waitlist-id="${entry.id || ''}" />
+                    <button class="admin-score-save" type="button" data-waitlist-id="${entry.id || ''}">Save</button>
+                  </div>`
+                : `<span class="pill ${score >= 80 ? '' : score >= 60 ? 'info' : 'warn'}">Score ${score}</span>`;
+
+              return `
+                <div class="modal-item">
+                  <div>
+                    <strong>${entry.name || 'Student'}</strong>
+                    <div class="meta">${entry.type || 'Standard'} · ${entry.resourceId || 'Resource'} · ${entry.createdAt ? new Date(entry.createdAt).toLocaleString() : 'Pending'}</div>
+                  </div>
+                  ${scoreBadge}
+                </div>`;
+            }).join('')
           : '<div class="modal-empty">No waitlist entries were returned.</div>';
         openModal('Waitlist overview', `<div class="modal-list">${items}</div>`);
+
+        if (isAdmin) {
+          document.querySelectorAll('.admin-score-save').forEach((button) => {
+            button.addEventListener('click', async () => {
+              const waitlistId = button.dataset.waitlistId;
+              const input = button.previousElementSibling;
+              const nextValue = Number(input?.value ?? 0);
+              if (!waitlistId) return;
+              await updateWaitlistScore(waitlistId, nextValue);
+            });
+          });
+        }
       }
     } catch (error) {
       console.error('Modal data load failed:', error);
@@ -1755,7 +2210,13 @@
       body: JSON.stringify(payload)
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      const errorMessage = data.error || 'Booking could not be created.';
+      alert(errorMessage);
+      return;
+    }
 
     if (data.conflict || data.waitlist) {
       const conflictCard = $('.conflict-card');
@@ -1876,6 +2337,20 @@
     const filterToggle = $('#filterToggle');
     const filterPanel = $('#filterPanel');
     const filterInputs = $$('input[name="resourceFilter"]');
+    const scanCheckoutItem = document.getElementById('sidebar-staff-section-item');
+    const loansReturnsItem = document.getElementById('sidebar-staff-loans-item');
+
+    scanCheckoutItem?.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openScanCheckoutModal();
+    });
+
+    loansReturnsItem?.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openLoansReturnsModal();
+    });
 
     filterToggle?.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -1896,6 +2371,137 @@
       staffPanelButtons[0].addEventListener('click', () => executeStaffScan('checkout'));
       staffPanelButtons[1].addEventListener('click', () => executeStaffScan('return'));
     }
+
+    document.querySelectorAll('[data-close-modal]').forEach((button) => {
+      button.addEventListener('click', () => hideAdminModal(button.getAttribute('data-close-modal')));
+    });
+
+    const examPeriodItem = document.getElementById('sidebar-admin-exam-item');
+    const auditLogItem = document.getElementById('sidebar-admin-audit-item');
+    const settingsItem = document.getElementById('sidebar-admin-settings-item');
+    const examPeriodForm = document.getElementById('examPeriodForm');
+    const auditLogTableHost = document.getElementById('auditLogTableHost');
+    const maintenanceModeToggle = document.getElementById('maintenanceModeToggle');
+    const maxReservationHoursSelect = document.getElementById('maxReservationHoursSelect');
+    const settingsSaveButton = document.getElementById('settingsSaveButton');
+    const clearWaitlistsButton = document.getElementById('clearWaitlistsButton');
+
+    examPeriodItem?.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      showAdminModal('examPeriodModal');
+    });
+
+    auditLogItem?.addEventListener('click', async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      showAdminModal('auditLogModal');
+
+      try {
+        const response = await fetch(`${API_BASE}/api/activity?all=1`);
+        if (!response.ok) throw new Error('Audit log request failed.');
+        const entries = await response.json().catch(() => []);
+        if (!auditLogTableHost) return;
+        auditLogTableHost.innerHTML = `
+          <table class="audit-table">
+            <thead><tr><th>Action</th><th>Time</th><th>Severity</th></tr></thead>
+            <tbody>
+              ${Array.isArray(entries) ? entries.map((entry) => {
+                const description = entry.description || 'System activity';
+                const isCritical = /toggle|override|delete|maintenance/i.test(description);
+                return `<tr class="${isCritical ? 'critical-row' : ''}">
+                  <td>${description}</td>
+                  <td>${entry.timestamp ? new Date(entry.timestamp).toLocaleString() : '—'}</td>
+                  <td><span class="admin-tag ${isCritical ? 'critical' : 'info'}">${isCritical ? 'Critical' : 'Info'}</span></td>
+                </tr>`;
+              }).join('') : '<tr><td colspan="3">No audit entries available.</td></tr>'}
+            </tbody>
+          </table>`;
+      } catch (error) {
+        console.error('Audit log load failed:', error);
+        if (auditLogTableHost) {
+          auditLogTableHost.innerHTML = '<div class="meta">Unable to load audit history right now.</div>';
+        }
+      }
+    });
+
+    settingsItem?.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      showAdminModal('adminSettingsModal');
+    });
+
+    examPeriodForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      try {
+        const response = await fetch(`${API_BASE}/api/config/exam-periods`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(currentUserData?._id ? { 'x-user-id': currentUserData._id } : {}),
+            'x-user-role': currentUserData?.role || 'student'
+          },
+          body: JSON.stringify({
+            name: examPeriodForm.querySelector('#examPeriodName').value,
+            startDate: examPeriodForm.querySelector('#examPeriodStart').value,
+            endDate: examPeriodForm.querySelector('#examPeriodEnd').value
+          })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || 'Exam period could not be saved.');
+        alert('Exam period saved.');
+        hideAdminModal('examPeriodModal');
+        await syncDashboardState();
+      } catch (error) {
+        console.error('Exam period save failed:', error);
+        alert(error.message);
+      }
+    });
+
+    settingsSaveButton?.addEventListener('click', async () => {
+      try {
+        const response = await fetch(`${API_BASE}/api/config/settings`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(currentUserData?._id ? { 'x-user-id': currentUserData._id } : {}),
+            'x-user-role': currentUserData?.role || 'student'
+          },
+          body: JSON.stringify({
+            maintenanceMode: maintenanceModeToggle?.checked || false,
+            maxReservationHours: Number(maxReservationHoursSelect?.value || 2)
+          })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || 'Settings could not be saved.');
+        alert('Settings saved.');
+        hideAdminModal('adminSettingsModal');
+        await syncDashboardState();
+      } catch (error) {
+        console.error('Settings save failed:', error);
+        alert(error.message);
+      }
+    });
+
+    clearWaitlistsButton?.addEventListener('click', async () => {
+      try {
+        const response = await fetch(`${API_BASE}/api/waitlist/clear`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(currentUserData?._id ? { 'x-user-id': currentUserData._id } : {}),
+            'x-user-role': currentUserData?.role || 'student'
+          }
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || 'Waitlists could not be cleared.');
+        alert('Active waitlists cleared.');
+        await syncDashboardState();
+      } catch (error) {
+        console.error('Waitlist clear failed:', error);
+        alert(error.message);
+      }
+    });
 
     $('.scan-input-wrap button').addEventListener('click', (e) => {
       e.preventDefault();
@@ -1918,5 +2524,78 @@
   });
 </script>
 
+  <div id="staffModal" class="custom-modal-overlay" style="display: none;" aria-hidden="true">
+    <div class="modal-content-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Staff Action Panel</h3>
+        <button type="button" class="modal-close" onclick="closeStaffModal()" aria-label="Close staff panel">×</button>
+      </div>
+      <div id="modalBody" class="modal-body-scroll"></div>
+    </div>
+  </div>
+
+  <div id="examPeriodModal" class="admin-modal-overlay" aria-hidden="true">
+    <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="examPeriodModalTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="examPeriodModalTitle">Exam period</div>
+        <button class="modal-close" type="button" data-close-modal="examPeriodModal" aria-label="Close exam period modal">×</button>
+      </div>
+      <div class="admin-modal-body">
+        <form id="examPeriodForm" class="admin-form-grid">
+          <label class="admin-label" for="examPeriodName">Period Name</label>
+          <input class="admin-input" id="examPeriodName" name="name" type="text" placeholder="Midterm exam window" required />
+          <label class="admin-label" for="examPeriodStart">Start Date</label>
+          <input class="admin-input" id="examPeriodStart" name="startDate" type="date" required />
+          <label class="admin-label" for="examPeriodEnd">End Date</label>
+          <input class="admin-input" id="examPeriodEnd" name="endDate" type="date" required />
+          <div class="admin-button-row">
+            <button class="admin-btn primary" type="submit">Save Period</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="auditLogModal" class="admin-modal-overlay" aria-hidden="true">
+    <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="auditLogModalTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="auditLogModalTitle">Audit log</div>
+        <button class="modal-close" type="button" data-close-modal="auditLogModal" aria-label="Close audit log modal">×</button>
+      </div>
+      <div class="admin-modal-body">
+        <div id="auditLogTableHost"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminSettingsModal" class="admin-modal-overlay" aria-hidden="true">
+    <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="adminSettingsModalTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="adminSettingsModalTitle">Administrative settings</div>
+        <button class="modal-close" type="button" data-close-modal="adminSettingsModal" aria-label="Close admin settings modal">×</button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="admin-toggle-row">
+          <div>
+            <strong>Global system maintenance mode</strong>
+            <div class="meta">Temporarily pause new reservations when needed.</div>
+          </div>
+          <input id="maintenanceModeToggle" type="checkbox" />
+        </div>
+        <div class="admin-form-grid">
+          <label class="admin-label" for="maxReservationHoursSelect">Maximum reservation window</label>
+          <select class="admin-select" id="maxReservationHoursSelect">
+            <option value="1">1 hour</option>
+            <option value="2" selected>2 hours</option>
+            <option value="4">4 hours</option>
+          </select>
+        </div>
+        <div class="admin-button-row">
+          <button class="admin-btn primary" id="settingsSaveButton" type="button">Save settings</button>
+          <button class="admin-btn secondary" id="clearWaitlistsButton" type="button">Clear active waitlists</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
